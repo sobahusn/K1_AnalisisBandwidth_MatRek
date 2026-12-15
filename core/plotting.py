@@ -7,26 +7,37 @@ import plotly.graph_objects as go
 
 from core.fitting import evaluate_polynomial
 
-# Palet terkendali: 2 warna inti (biru slate, teal) + 1 aksen (terakota).
-COLOR_PRIMARY = "#1E3A5F"
-COLOR_SECONDARY = "#0F766E"
-COLOR_ACCENT = "#C2410C"
-COLOR_FILL = "rgba(194, 65, 12, 0.18)"
-COLOR_GRID = "#E2E8F0"
-COLOR_TEXT = "#0F172A"
-COLOR_MUTED = "#475569"
+# Palet Tema Editorial Ilmiah (Warm Brown).
+COLOR_PRIMARY = "#7C2D12"
+COLOR_SECONDARY = "#1F6F54"
+COLOR_ACCENT = "#B45309"
+COLOR_FILL = "rgba(124, 45, 18, 0.14)"
+COLOR_GRID = "#EDE7DF"
+COLOR_TEXT = "#1C1917"
+COLOR_MUTED = "#6B625B"
 
 
 def _apply_base_layout(
-    fig: go.Figure, title: str, x_title: str, y_title: str
+    fig: go.Figure,
+    title: str,
+    x_title: str,
+    y_title: str,
+    show_title: bool = False,
+    height: int = 380,
 ) -> go.Figure:
-    fig.update_layout(
-        title={
+    title_cfg = (
+        {
             "text": title,
-            "font": {"size": 16, "color": COLOR_TEXT},
+            "font": {"size": 15, "color": COLOR_TEXT},
             "x": 0.0,
             "xanchor": "left",
-        },
+        }
+        if show_title
+        else None
+    )
+    fig.update_layout(
+        title=title_cfg,
+        height=height,
         xaxis={
             "title": x_title,
             "showgrid": True,
@@ -39,20 +50,20 @@ def _apply_base_layout(
             "showgrid": True,
             "gridcolor": COLOR_GRID,
             "zeroline": True,
-            "zerolinecolor": "#CBD5E1",
+            "zerolinecolor": "#D6CEC3",
             "color": COLOR_MUTED,
         },
         plot_bgcolor="#FFFFFF",
         paper_bgcolor="#FFFFFF",
-        font={"family": "sans-serif", "size": 12, "color": COLOR_TEXT},
+        font={"family": "'Plus Jakarta Sans', sans-serif", "size": 12, "color": COLOR_TEXT},
         legend={
             "orientation": "h",
-            "yanchor": "bottom",
-            "y": 1.02,
-            "xanchor": "right",
-            "x": 1.0,
+            "yanchor": "top",
+            "y": -0.18,
+            "xanchor": "left",
+            "x": 0.0,
         },
-        margin={"l": 55, "r": 25, "t": 65, "b": 50},
+        margin={"l": 48, "r": 24, "t": 52 if show_title else 24, "b": 72},
         hovermode="x unified",
     )
     return fig
@@ -69,6 +80,8 @@ def build_integral_chart(
     degree: int,
     chart_mode: str = "Kurva Polinomial Analitis",
     mean_value: float | None = None,
+    show_title: bool = False,
+    height: int = 380,
 ) -> go.Figure:
     """Membuat grafik titik data, kurva B(t), garis Trapesium, dan arsiran area integral pada [a, b]."""
     t_min = float(np.min(t_obs))
@@ -126,7 +139,7 @@ def build_integral_chart(
                     mode="lines",
                     line={"width": 0},
                     fill="tozeroy",
-                    fillcolor="rgba(30, 58, 95, 0.18)",
+                    fillcolor="rgba(31, 111, 84, 0.14)",
                     name=f"Area Trapesium [{a:g}, {b:g}]",
                     hoverinfo="skip",
                 )
@@ -137,7 +150,7 @@ def build_integral_chart(
                 x=t_obs,
                 y=b_obs,
                 mode="lines+markers",
-                line={"color": COLOR_PRIMARY, "width": 2.0},
+                line={"color": COLOR_SECONDARY, "width": 2.0},
                 marker={
                     "color": COLOR_ACCENT,
                     "size": 8,
@@ -168,8 +181,10 @@ def build_integral_chart(
             line_dash="dash",
             line_color=COLOR_SECONDARY,
             line_width=1.8,
-            annotation_text=f"Rata-rata B̄ = {mean_value:.2f} {rate_unit}",
-            annotation_position="top left",
+            annotation_text=f"B̄ = {mean_value:.2f} {rate_unit}",
+            annotation_position="top right",
+            annotation_bgcolor="rgba(255,255,255,0.85)",
+            annotation_font={"size": 11, "color": COLOR_SECONDARY},
         )
 
     fig.add_vline(x=a, line_dash="dot", line_color=COLOR_MUTED, line_width=1.2)
@@ -180,6 +195,8 @@ def build_integral_chart(
         title=f"Laju Bandwidth B(t) dan Luas Transfer Data pada [{a:g}, {b:g}] {time_unit}",
         x_title=f"Waktu t ({time_unit})",
         y_title=f"Laju Bandwidth ({rate_unit})",
+        show_title=show_title,
+        height=height,
     )
 
 
@@ -191,6 +208,8 @@ def build_extrapolation_chart(
     time_unit: str,
     rate_unit: str,
     degree: int,
+    show_title: bool = False,
+    height: int = 380,
 ) -> go.Figure:
     """Memvisualisasikan kurva model di dalam domain observasi dan proyeksi ekstrapolasi."""
     t_min = float(np.min(t_obs))
@@ -252,6 +271,8 @@ def build_extrapolation_chart(
         title=f"Uji Ekstrapolasi Polinomial Derajat {degree} hingga t = {t_end:g} {time_unit}",
         x_title=f"Waktu t ({time_unit})",
         y_title=f"Laju Bandwidth ({rate_unit})",
+        show_title=show_title,
+        height=height,
     )
 
 
@@ -259,6 +280,8 @@ def build_comparison_bar_chart(
     analytical_mb: float,
     trapezoid_mb: float,
     simpson_mb: float,
+    show_title: bool = False,
+    height: int = 380,
 ) -> go.Figure:
     """Membuat diagram batang perbandingan total transfer data (MB) dari 3 metode integrasi."""
     methods = ["Analitis (SymPy)", "Numerik Trapesium", "Numerik Simpson"]
@@ -286,6 +309,8 @@ def build_comparison_bar_chart(
         title="Perbandingan Total Transfer Data Berdasarkan Metode Integrasi",
         x_title="Metode Integrasi",
         y_title="Total Volume Data (MB)",
+        show_title=show_title,
+        height=height,
     )
 
 
@@ -297,6 +322,8 @@ def build_custom_function_chart(
     time_unit: str,
     rate_unit: str,
     mean_value: float | None = None,
+    show_title: bool = False,
+    height: int = 380,
 ) -> go.Figure:
     """Membuat grafik kurva persamaan B(t) manual beserta arsiran area integral pada [a, b]."""
     fig = go.Figure()
@@ -329,8 +356,10 @@ def build_custom_function_chart(
             line_dash="dash",
             line_color=COLOR_SECONDARY,
             line_width=1.8,
-            annotation_text=f"Rata-rata B̄ = {mean_value:.2f} {rate_unit}",
-            annotation_position="top left",
+            annotation_text=f"B̄ = {mean_value:.2f} {rate_unit}",
+            annotation_position="top right",
+            annotation_bgcolor="rgba(255,255,255,0.85)",
+            annotation_font={"size": 11, "color": COLOR_SECONDARY},
         )
 
     fig.add_vline(x=a, line_dash="dot", line_color=COLOR_MUTED, line_width=1.2)
@@ -341,6 +370,8 @@ def build_custom_function_chart(
         title=f"Kurva Persamaan Manual B(t) pada [{a:g}, {b:g}] {time_unit}",
         x_title=f"Waktu t ({time_unit})",
         y_title=f"Laju Bandwidth ({rate_unit})",
+        show_title=show_title,
+        height=height,
     )
 
 
