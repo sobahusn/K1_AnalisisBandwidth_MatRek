@@ -1,4 +1,4 @@
-"""Modeling curve B(t) and its analytical integral using SymPy (LaTeX), area plots, and MB/GB conversion."""
+"""Pemodelan kurva B(t) dan perhitungan integral tentu secara analitis (SymPy)."""
 
 from __future__ import annotations
 
@@ -10,38 +10,120 @@ from core.calculus import (
     compute_custom_symbolic_integral,
     convert_integral_units,
 )
-from core.fitting import fit_polynomial
+from core.fitting import fit_polynomial, format_polynomial_text
 from core.plotting import build_custom_function_chart, build_integral_chart
 from core.state_manager import get_active_state, validate_dataset
+from core.ui import render_editorial_card, render_page_header
 
 state = get_active_state()
 
-st.title("2. Pemodelan Kurva B(t) dan Integral Analitis")
-st.caption(
-    "Pembentukan fungsi kontinu B(t) dan menghitung integral tentu secara analitis."
+render_page_header(
+    "Model & Integral",
+    "Bentuk fungsi B(t), lalu hitung integral tentu secara analitis.",
 )
 
-model_source = st.radio(
-    "Sumber Fungsi B(t)",
-    options=["Regresi Polinomial dari Dataset Aktif", "Input Persamaan B(t) Manual"],
-    horizontal=True,
-)
+CHART_MODE_MAP = {
+    "Analitis": "Kurva Polinomial Analitis",
+    "Trapesium": "Garis Patah-Patah (Trapesium)",
+    "Gabungan": "Gabungan (Analitis + Trapesium)",
+}
 
-if model_source == "Input Persamaan B(t) Manual":
-    expr_str = st.text_input(
-        "Persamaan B(t) dalam variabel t",
-        value="-0.5*t**2 + 4*t + 2",
-        help="Gunakan sintaks Python/SymPy, misalnya: 2*t + 5, -0.5*t**2 + 4*t + 2, atau 10 + 3*sin(t).",
-    )
-    mc1, mc2, mc3 = st.columns([1, 1, 1])
-    a_val = float(
-        mc1.number_input(f"Batas Bawah a ({state.time_unit})", value=0.0, step=0.5)
-    )
-    b_val = float(
-        mc2.number_input(f"Batas Atas b ({state.time_unit})", value=6.0, step=0.5)
-    )
-    show_mean_line = mc3.checkbox("Tampilkan Garis Rata-Rata B̄", value=True)
+is_valid, status_msg = validate_dataset(state.df)
 
+ctrl_col, chart_col = st.columns([1.15, 2.35], gap="medium")
+
+with ctrl_col:
+    with st.container(border=True):
+        st.subheader("Kontrol")
+        model_source = st.segmented_control(
+            "Sumber B(t)",
+            options=["Regresi data", "Manual"],
+            default="Regresi data",
+            width="stretch",
+        )
+        if model_source is None:
+            model_source = "Regresi data"
+
+        if model_source == "Manual":
+            expr_str = st.text_input(
+                "Persamaan B(t) dalam t",
+                value="-0.5*t**2 + 4*t + 2",
+                help="Gunakan sintaks Python/SymPy, misalnya: 2*t + 5, -0.5*t**2 + 4*t + 2, atau 10 + 3*sin(t).",
+            )
+            a_val = float(
+                st.number_input(
+                    f"Batas bawah a ({state.time_unit})", value=0.0, step=0.5
+                )
+            )
+            b_val = float(
+                st.number_input(
+                    f"Batas atas b ({state.time_unit})", value=6.0, step=0.5
+                )
+            )
+            show_mean_line = st.checkbox("Tampilkan rata-rata (B̄)", value=True)
+        else:
+            if not is_valid:
+                st.error(status_msg)
+                st.info("Perbaiki atau muat dataset di halaman 1 · Data terlebih dahulu.")
+                st.stop()
+
+            t_obs = state.df["waktu"].to_numpy(dtype=float)
+            b_obs = state.df["bandwidth"].to_numpy(dtype=float)
+            t_min = float(t_obs.min())
+            t_max = float(t_obs.max())
+            max_degree = max(1, min(6, len(t_obs) - 1))
+
+            degree = st.slider(
+                f"Derajat polinomial: {min(state.poly_degree, max_degree)}",
+                min_value=1,
+                max_value=max_degree,
+                value=min(state.poly_degree, max_degree),
+                help="Derajat terlalu tinggi pada sedikit titik berisiko overfitting.",
+            )
+            st.session_state["poly_degree"] = degree
+
+            domain_range = st.slider(
+                "Batas integrasi [a, b]",
+                min_value=t_min,
+                max_value=t_max,
+                value=(state.domain_a, state.domain_b),
+            )
+            a_val, b_val = float(domain_range[0]), float(domain_range[1])
+            st.caption(f"{a_val:g} -> {b_val:g} {state.time_unit}")
+
+            with st.expander("Ketik angka presisi"):
+                num_c1, num_c2 = st.columns(2)
+                prec_a = float(
+                    num_c1.number_input(
+                        f"Batas a ({state.time_unit})",
+                        min_value=t_min,
+                        max_value=t_max,
+                        value=a_val,
+                        step=0.25,
+                        format="%.4f",
+                    )
+                )
+                prec_b = float(
+                    num_c2.number_input(
+                        f"Batas b ({state.time_unit})",
+                        min_value=t_min,
+                        max_value=t_max,
+                        value=b_val,
+                        step=0.25,
+                        format="%.4f",
+                    )
+                )
+                if st.button("Terapkan batas presisi", width="stretch"):
+                    if prec_b <= prec_a:
+                        st.warning("Batas atas b harus lebih besar daripada a.")
+                    else:
+                        st.session_state["domain_a"] = prec_a
+                        st.session_state["domain_b"] = prec_b
+                        st.rerun()
+
+            show_mean_line = st.checkbox("Tampilkan rata-rata (B̄)", value=True)
+
+if model_source == "Manual":
     try:
         analytical_res, t_grid, b_grid = compute_custom_symbolic_integral(
             expr_str, a=a_val, b=b_val
@@ -51,99 +133,64 @@ if model_source == "Input Persamaan B(t) Manual":
         )
         mean_b = analytical_res.value_raw / (b_val - a_val)
 
-        fig = build_custom_function_chart(
-            t_grid=t_grid,
-            b_grid=b_grid,
-            a=a_val,
-            b=b_val,
-            time_unit=state.time_unit,
-            rate_unit=state.rate_unit,
-            mean_value=mean_b if show_mean_line else None,
-        )
-        st.plotly_chart(fig, width="stretch")
+        with chart_col:
+            with st.container(border=True):
+                st.subheader("Kurva B(t) dan luas di bawahnya")
+                fig = build_custom_function_chart(
+                    t_grid=t_grid,
+                    b_grid=b_grid,
+                    a=a_val,
+                    b=b_val,
+                    time_unit=state.time_unit,
+                    rate_unit=state.rate_unit,
+                    mean_value=mean_b if show_mean_line else None,
+                    show_title=False,
+                )
+                st.plotly_chart(fig, width="stretch")
 
-        m1, m2, m3 = st.columns(3)
-        m1.metric("Total Data (MB)", f"{unit_res.megabytes:,.2f} MB")
-        m2.metric("Total Data (GB)", f"{unit_res.gigabytes:,.4f} GB")
-        m3.metric("Rata-Rata Integral (B̄)", f"{mean_b:.3f} {state.rate_unit}")
+        st.write("")
+        m1, m2, m3 = st.columns(3, gap="medium")
+        with m1:
+            render_editorial_card(
+                label="Persamaan",
+                value=f"B(t) = {expr_str}",
+                subtitle="Input simbolik manual",
+                tone="sage",
+            )
+        with m2:
+            render_editorial_card(
+                label="Integral ∫B(t)dt",
+                value=f"{unit_res.megabytes:,.2f} MB",
+                subtitle=f"[{a_val:g}, {b_val:g}] {state.time_unit} · {unit_res.gigabytes:,.4f} GB",
+                tone="peach",
+                subtitle_accent=True,
+            )
+        with m3:
+            render_editorial_card(
+                label="Rata-rata B̄",
+                value=f"{mean_b:,.2f} {state.rate_unit}",
+                subtitle="1/(b-a) ∫B(t)dt",
+                tone="stone",
+            )
 
-        st.divider()
-        st.subheader("Langkah Perhitungan Integral Analitis (SymPy)")
-        st.latex(analytical_res.latex_b_t)
-        st.latex(analytical_res.latex_antiderivative)
-        st.latex(analytical_res.latex_definite_integral)
-        st.latex(analytical_res.latex_evaluation)
+        st.write("")
+        with st.expander("Langkah Perhitungan Integral Analitis (SymPy)"):
+            st.latex(analytical_res.latex_b_t)
+            st.latex(analytical_res.latex_antiderivative)
+            st.latex(analytical_res.latex_definite_integral)
+            st.latex(analytical_res.latex_evaluation)
     except (SympifyError, SyntaxError, TypeError, ValueError, ZeroDivisionError) as exc:
-        st.error(f"Persamaan tidak dapat diproses: {exc}")
+        with chart_col:
+            with st.container(border=True):
+                st.error(f"Persamaan tidak dapat diproses: {exc}")
     st.stop()
 
-is_valid, status_msg = validate_dataset(state.df)
-
-if not is_valid:
-    st.error(status_msg)
-    st.info(
-        "Perbaiki atau muat dataset di halaman 1. Eksplorasi Data sebelum menjalankan pemodelan."
-    )
-    st.stop()
-
-t_obs = state.df["waktu"].to_numpy(dtype=float)
-b_obs = state.df["bandwidth"].to_numpy(dtype=float)
-t_min = float(t_obs.min())
-t_max = float(t_obs.max())
-max_degree = max(1, min(6, len(t_obs) - 1))
-
-ctrl_col1, ctrl_col2 = st.columns([1, 2], gap="large")
-
-with ctrl_col1:
-    degree = st.slider(
-        "Derajat Polinomial (d)",
-        min_value=1,
-        max_value=max_degree,
-        value=min(state.poly_degree, max_degree),
-        help="Derajat terlalu tinggi pada sedikit titik berisiko overfitting.",
-    )
-    st.session_state["poly_degree"] = degree
-
-with ctrl_col2:
-    bound_mode = st.radio(
-        "Pengaturan Batas Integrasi [a, b]",
-        options=["Slider", "Input Angka Presisi"],
-        horizontal=True,
-    )
-    if bound_mode == "Slider":
-        domain_range = st.slider(
-            f"Batas Integrasi [a, b] ({state.time_unit})",
-            min_value=t_min,
-            max_value=t_max,
-            value=(state.domain_a, state.domain_b),
-        )
-        a_val, b_val = float(domain_range[0]), float(domain_range[1])
-    else:
-        num_c1, num_c2 = st.columns(2)
-        a_val = float(
-            num_c1.number_input(
-                f"Batas Bawah a ({state.time_unit})",
-                min_value=t_min,
-                max_value=t_max,
-                value=state.domain_a,
-                step=0.25,
-                format="%.4f",
-            )
-        )
-        b_val = float(
-            num_c2.number_input(
-                f"Batas Atas b ({state.time_unit})",
-                min_value=t_min,
-                max_value=t_max,
-                value=state.domain_b,
-                step=0.25,
-                format="%.4f",
-            )
-        )
 if b_val <= a_val:
-    st.warning(
-        "Batas atas b harus lebih besar daripada batas bawah a. Geser slider batas integrasi."
-    )
+    with chart_col:
+        with st.container(border=True):
+            st.warning(
+                "Batas atas b harus lebih besar daripada batas bawah a. Geser slider batas integrasi."
+            )
     st.stop()
 
 st.session_state["domain_a"] = a_val
@@ -154,61 +201,83 @@ analytical_res = compute_analytical_integral(fit_res.coefficients, a=a_val, b=b_
 unit_res = convert_integral_units(
     analytical_res.value_raw, state.time_unit, state.rate_unit
 )
-
-chart_mode = st.radio(
-    "Mode Tampilan Grafik",
-    options=[
-        "Kurva Polinomial Analitis",
-        "Garis Patah-Patah (Trapesium)",
-        "Gabungan (Analitis + Trapesium)",
-    ],
-    horizontal=True,
-)
-
-show_mean_line = st.checkbox(
-    "Tampilkan garis nilai rata-rata integral (B̄ = 1/(b-a) ∫ B(t) dt)",
-    value=True,
-)
 mean_b = analytical_res.value_raw / (b_val - a_val)
 
-fig = build_integral_chart(
-    t_obs=t_obs,
-    b_obs=b_obs,
-    coefficients=fit_res.coefficients,
-    a=a_val,
-    b=b_val,
-    time_unit=state.time_unit,
-    rate_unit=state.rate_unit,
-    degree=degree,
-    chart_mode=chart_mode,
-    mean_value=mean_b if show_mean_line else None,
-)
+with chart_col:
+    with st.container(border=True):
+        st.markdown(
+            '<h3 style="font-size: 1.2rem; margin: 0 0 0.5rem 0;">Kurva B(t) dan luas di bawahnya</h3>',
+            unsafe_allow_html=True,
+        )
+        chart_choice = st.segmented_control(
+            "Mode grafik",
+            options=list(CHART_MODE_MAP.keys()),
+            default="Analitis",
+            label_visibility="collapsed",
+        )
+        if chart_choice is None:
+            chart_choice = "Analitis"
 
-st.plotly_chart(fig, width="stretch")
+        fig = build_integral_chart(
+            t_obs=t_obs,
+            b_obs=b_obs,
+            coefficients=fit_res.coefficients,
+            a=a_val,
+            b=b_val,
+            time_unit=state.time_unit,
+            rate_unit=state.rate_unit,
+            degree=degree,
+            chart_mode=CHART_MODE_MAP[chart_choice],
+            mean_value=mean_b if show_mean_line else None,
+            show_title=False,
+        )
+        st.plotly_chart(fig, width="stretch")
 
-m1, m2, m3, m4 = st.columns(4)
-m1.metric("Total Data (MB)", f"{unit_res.megabytes:,.2f} MB")
-m2.metric("Total Data (GB)", f"{unit_res.gigabytes:,.4f} GB")
-m3.metric("Koefisien Determinasi (R²)", f"{fit_res.r_squared:.4f}")
-m4.metric("RMSE", f"{fit_res.rmse:.3f} {state.rate_unit}")
+st.write("")
+poly_text = format_polynomial_text(fit_res.coefficients, precision=3)
 
-st.divider()
+m1, m2, m3 = st.columns(3, gap="medium")
+with m1:
+    render_editorial_card(
+        label="Persamaan",
+        value=poly_text,
+        subtitle=f"R² = {fit_res.r_squared:.4f} · RMSE = {fit_res.rmse:.3f} {state.rate_unit}",
+        tone="sage",
+    )
+with m2:
+    render_editorial_card(
+        label="Integral ∫B(t)dt",
+        value=f"{unit_res.megabytes:,.2f} MB",
+        subtitle=f"[{a_val:g}, {b_val:g}] {state.time_unit} ({unit_res.gigabytes:,.4f} GB)",
+        tone="peach",
+        subtitle_accent=True,
+    )
+with m3:
+    render_editorial_card(
+        label="Rata-rata B̄",
+        value=f"{mean_b:,.2f} {state.rate_unit}",
+        subtitle="1/(b-a) ∫B(t)dt",
+        tone="stone",
+    )
 
-st.subheader("Langkah Perhitungan Integral Analitis (SymPy)")
-st.markdown("1. Model fungsi kontinu $B(t)$ hasil regresi polinomial:")
-st.latex(analytical_res.latex_b_t)
+st.write("")
+with st.expander("Langkah Perhitungan Integral Analitis (SymPy)"):
+    st.markdown("1. Model fungsi kontinu $B(t)$ hasil regresi polinomial:")
+    st.latex(analytical_res.latex_b_t)
 
-st.markdown("2. Antiturunan (integral tak tentu) $F(t)$:")
-st.latex(analytical_res.latex_antiderivative)
+    st.markdown("2. Antiturunan (integral tak tentu) $F(t)$:")
+    st.latex(analytical_res.latex_antiderivative)
 
-st.markdown("3. Evaluasi integral tentu berdasarkan Teorema Dasar Kalkulus:")
-st.latex(analytical_res.latex_definite_integral)
-st.latex(analytical_res.latex_evaluation)
+    st.markdown("3. Evaluasi integral tentu berdasarkan Teorema Dasar Kalkulus:")
+    st.latex(analytical_res.latex_definite_integral)
+    st.latex(analytical_res.latex_evaluation)
 
-st.markdown(f"""
-    4. Konversi satuan volume data:
-    - Nilai integral mentah: **{unit_res.raw_value:,.4f} {unit_res.raw_unit_label}**
-    - Volume dalam Megabit: **{unit_res.megabits:,.2f} Mb**
-    - Volume dalam Megabyte: **{unit_res.megabytes:,.2f} MB**
-    - Volume dalam Gigabyte: **{unit_res.gigabytes:,.4f} GB**
-    """)
+    st.markdown(
+        f"""
+        4. Konversi satuan volume data:
+        - Nilai integral mentah: **{unit_res.raw_value:,.4f} {unit_res.raw_unit_label}**
+        - Volume dalam Megabit: **{unit_res.megabits:,.2f} Mb**
+        - Volume dalam Megabyte: **{unit_res.megabytes:,.2f} MB**
+        - Volume dalam Gigabyte: **{unit_res.gigabytes:,.4f} GB**
+        """
+    )

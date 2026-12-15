@@ -17,16 +17,20 @@ from core.plotting import (
     export_figure_png,
 )
 from core.state_manager import get_active_state, validate_dataset
+from core.ui import render_editorial_card, render_page_header
 
 state = get_active_state()
 is_valid, status_msg = validate_dataset(state.df)
 
-st.title("5. Ekspor Grafik, Data Bersih, dan Draf Laporan")
+render_page_header(
+    "Ekspor & Laporan",
+    "Unduh dataset bersih, grafik resolusi tinggi, serta draf laporan hasil analisis.",
+)
 
 if not is_valid:
     st.error(status_msg)
     st.info(
-        "Pastikan dataset aktif valid di halaman 1. Eksplorasi Data sebelum mengekspor laporan."
+        "Pastikan dataset aktif valid di halaman 1 · Data sebelum mengekspor laporan."
     )
     st.stop()
 
@@ -55,51 +59,63 @@ fig_integral = build_integral_chart(
     time_unit=state.time_unit,
     rate_unit=state.rate_unit,
     degree=degree,
+    show_title=True,
 )
 fig_comp = build_comparison_bar_chart(
-    u_ana.megabytes, u_trap.megabytes, u_simp.megabytes
+    u_ana.megabytes, u_trap.megabytes, u_simp.megabytes, show_title=True
 )
 
-st.subheader("Unduh Artefak Gambar dan Data")
-d1, d2, d3 = st.columns(3)
+s1, s2, s3 = st.columns(3, gap="medium")
+with s1:
+    render_editorial_card("Dataset aktif", state.dataset_name, f"{len(state.df)} titik · d = {degree}", tone="sage")
+with s2:
+    render_editorial_card("Total analitis", f"{u_ana.megabytes:,.2f} MB", f"{u_ana.gigabytes:,.4f} GB", tone="peach", subtitle_accent=True)
+with s3:
+    render_editorial_card("Kecocokan model", f"R² = {fit_res.r_squared:.4f}", f"RMSE = {fit_res.rmse:.3f} {state.rate_unit}", tone="stone")
 
-with d1:
-    csv_bytes = state.df.to_csv(index=False).encode("utf-8")
-    st.download_button(
-        label="Unduh Dataset Bersih (CSV)",
-        data=csv_bytes,
-        file_name="dataset_bandwidth_bersih.csv",
-        mime="text/csv",
-        width="stretch",
-    )
+st.write("")
 
-with d2:
-    try:
-        png_integral = export_figure_png(fig_integral)
+with st.container(border=True):
+    st.subheader("Artefak Siap Unduh")
+    d1, d2, d3 = st.columns(3, gap="medium")
+
+    with d1:
+        csv_bytes = state.df.to_csv(index=False).encode("utf-8")
         st.download_button(
-            label="Unduh Grafik Kurva B(t) (PNG)",
-            data=png_integral,
-            file_name="grafik_kurva_bandwidth.png",
-            mime="image/png",
+            label="Unduh Dataset Bersih (CSV)",
+            data=csv_bytes,
+            file_name="dataset_bandwidth_bersih.csv",
+            mime="text/csv",
             width="stretch",
         )
-    except (ValueError, RuntimeError) as exc:
-        st.warning(f"Ekspor PNG membutuhkan paket kaleido. Detail: {exc}")
 
-with d3:
-    try:
-        png_comp = export_figure_png(fig_comp)
-        st.download_button(
-            label="Unduh Grafik Komparasi (PNG)",
-            data=png_comp,
-            file_name="grafik_komparasi_metode.png",
-            mime="image/png",
-            width="stretch",
-        )
-    except (ValueError, RuntimeError) as exc:
-        st.warning(f"Ekspor PNG membutuhkan paket kaleido. Detail: {exc}")
+    with d2:
+        try:
+            png_integral = export_figure_png(fig_integral)
+            st.download_button(
+                label="Unduh Grafik Kurva B(t) (PNG)",
+                data=png_integral,
+                file_name="grafik_kurva_bandwidth.png",
+                mime="image/png",
+                width="stretch",
+            )
+        except (ValueError, RuntimeError) as exc:
+            st.warning(f"Ekspor PNG membutuhkan paket kaleido. Detail: {exc}")
 
-st.divider()
+    with d3:
+        try:
+            png_comp = export_figure_png(fig_comp)
+            st.download_button(
+                label="Unduh Grafik Komparasi (PNG)",
+                data=png_comp,
+                file_name="grafik_komparasi_metode.png",
+                mime="image/png",
+                width="stretch",
+            )
+        except (ValueError, RuntimeError) as exc:
+            st.warning(f"Ekspor PNG membutuhkan paket kaleido. Detail: {exc}")
+
+st.write("")
 
 poly_text = format_polynomial_text(fit_res.coefficients, precision=4)
 
@@ -133,15 +149,16 @@ Perbedaan nilai antar metode muncul karena pendekatan polinomial menghaluskan fl
 3. Model polinomial hanya sah untuk interpolasi dalam rentang pengamatan; ekstrapolasi di luar [{t_obs.min():g}, {t_obs.max():g}] {state.time_unit} dapat menghasilkan prediksi tidak realistis seperti nilai bandwidth negatif.
 """
 
-st.subheader("Draf Teks Laporan (Subbab 4.2 sampai 4.6)")
-edited_draft = st.text_area(
-    "Sunting draf sebelum diunduh atau disalin", value=draft_report, height=420
-)
+with st.container(border=True):
+    st.subheader("Draf Teks Laporan (Subbab 4.2 sampai 4.6)")
+    edited_draft = st.text_area(
+        "Sunting draf sebelum diunduh atau disalin", value=draft_report, height=400
+    )
 
-st.download_button(
-    label="Unduh Draf Laporan (Markdown)",
-    data=edited_draft.encode("utf-8"),
-    file_name="draf_subbab_4_2_sampai_4_6.md",
-    mime="text/markdown",
-    type="primary",
-)
+    st.download_button(
+        label="Unduh Draf Laporan (Markdown)",
+        data=edited_draft.encode("utf-8"),
+        file_name="draf_subbab_4_2_sampai_4_6.md",
+        mime="text/markdown",
+        type="primary",
+    )
