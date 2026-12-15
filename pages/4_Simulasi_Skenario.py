@@ -80,7 +80,11 @@ with tab_comp:
             bar_fig = build_comparison_bar_chart(
                 u_ana.megabytes, u_trap.megabytes, u_simp.megabytes, show_title=False
             )
-            st.plotly_chart(bar_fig, width="stretch")
+            st.plotly_chart(
+                bar_fig,
+                width="stretch",
+                config={"responsive": True, "displayModeBar": "hover"},
+            )
 
     with col_tbl:
         with st.container(border=True):
@@ -186,7 +190,11 @@ with tab_limit:
             degree=extrap_degree,
             show_title=False,
         )
-        st.plotly_chart(extrap_fig, width="stretch")
+        st.plotly_chart(
+            extrap_fig,
+            width="stretch",
+            config={"responsive": True, "displayModeBar": "hover"},
+        )
 
     st.write("")
     with st.container(border=True):

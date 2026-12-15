@@ -37,6 +37,7 @@ def _apply_base_layout(
     )
     fig.update_layout(
         title=title_cfg,
+        autosize=True,
         height=height,
         xaxis={
             "title": x_title,
@@ -59,11 +60,11 @@ def _apply_base_layout(
         legend={
             "orientation": "h",
             "yanchor": "top",
-            "y": -0.18,
+            "y": -0.22,
             "xanchor": "left",
             "x": 0.0,
         },
-        margin={"l": 48, "r": 24, "t": 52 if show_title else 20, "b": 72},
+        margin={"l": 48, "r": 24, "t": 52 if show_title else 20, "b": 76},
         hovermode="x unified",
     )
     return fig

@@ -91,7 +91,11 @@ with col_preview:
                 show_title=False,
                 height=340,
             )
-            st.plotly_chart(fig, width="stretch")
+            st.plotly_chart(
+                fig,
+                width="stretch",
+                config={"responsive": True, "displayModeBar": "hover"},
+            )
         else:
             st.info(
                 "Muat dataset preset atau unggah berkas di halaman Data untuk menampilkan pratinjau kurva B(t)."

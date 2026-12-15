@@ -110,7 +110,9 @@ with st.container(border=True):
 
                 live_df = pd.DataFrame(records)
                 chart_placeholder.plotly_chart(
-                    _build_live_fig(live_df), width="stretch"
+                    _build_live_fig(live_df),
+                    width="stretch",
+                    config={"responsive": True, "displayModeBar": "hover"},
                 )
                 metric_placeholder.caption(
                     f"Sampel {step}/{total_steps} | Waktu: {elapsed:.1f} detik | Laju terakhir: {mbps:.3f} Mbps"
@@ -133,7 +135,9 @@ with st.container(border=True):
         )
         if not last_preview.empty:
             chart_placeholder.plotly_chart(
-                _build_live_fig(last_preview), width="stretch"
+                _build_live_fig(last_preview),
+                width="stretch",
+                config={"responsive": True, "displayModeBar": "hover"},
             )
         else:
             st.info(

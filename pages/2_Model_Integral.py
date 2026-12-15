@@ -149,7 +149,11 @@ if model_source == "Manual":
                     mean_value=mean_b if show_mean_line else None,
                     show_title=False,
                 )
-                st.plotly_chart(fig, width="stretch")
+                st.plotly_chart(
+                    fig,
+                    width="stretch",
+                    config={"responsive": True, "displayModeBar": "hover"},
+                )
 
         st.write("")
         m1, m2, m3 = st.columns(3, gap="medium")
@@ -232,7 +236,11 @@ with chart_col:
             mean_value=mean_b if show_mean_line else None,
             show_title=False,
         )
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(
+            fig,
+            width="stretch",
+            config={"responsive": True, "displayModeBar": "hover"},
+        )
 
 st.write("")
 poly_text = format_polynomial_text(fit_res.coefficients, precision=3)
