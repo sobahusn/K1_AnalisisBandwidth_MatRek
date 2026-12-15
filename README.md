@@ -55,7 +55,7 @@ Pastikan **Python 3.12+** sudah terpasang di perangkat Anda.
 ### Opsi 1: Menggunakan `uv` (Direkomendasikan)
 
 ```bash
-git clone <url-repositori>
+git clone https://github.com/sobahusn/K1_AnalisisBandwidth_MatRek.git
 cd K1_AnalisisBandwidth_MatRek
 uv sync
 uv run streamlit run app.py
@@ -64,7 +64,7 @@ uv run streamlit run app.py
 ### Opsi 2: Menggunakan `pip` & `venv`
 
 ```bash
-git clone <url-repositori>
+git clone https://github.com/sobahusn/K1_AnalisisBandwidth_MatRek.git
 cd K1_AnalisisBandwidth_MatRek
 python3 -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
