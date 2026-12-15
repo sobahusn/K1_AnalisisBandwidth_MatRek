@@ -7,14 +7,14 @@ import plotly.graph_objects as go
 
 from core.fitting import evaluate_polynomial
 
-# Palet Tema Editorial Ilmiah (Warm Brown).
-COLOR_PRIMARY = "#7C2D12"
-COLOR_SECONDARY = "#1F6F54"
-COLOR_ACCENT = "#B45309"
-COLOR_FILL = "rgba(124, 45, 18, 0.14)"
-COLOR_GRID = "#EDE7DF"
-COLOR_TEXT = "#1C1917"
-COLOR_MUTED = "#6B625B"
+# Palet Tema Flat Modern (Crisp Technical Light).
+COLOR_PRIMARY = "#1D4ED8"
+COLOR_SECONDARY = "#0F766E"
+COLOR_ACCENT = "#D97706"
+COLOR_FILL = "rgba(29, 78, 216, 0.12)"
+COLOR_GRID = "#E2E8F0"
+COLOR_TEXT = "#0F172A"
+COLOR_MUTED = "#64748B"
 
 
 def _apply_base_layout(
@@ -50,7 +50,7 @@ def _apply_base_layout(
             "showgrid": True,
             "gridcolor": COLOR_GRID,
             "zeroline": True,
-            "zerolinecolor": "#D6CEC3",
+            "zerolinecolor": "#CBD5E1",
             "color": COLOR_MUTED,
         },
         plot_bgcolor="#FFFFFF",
@@ -63,7 +63,7 @@ def _apply_base_layout(
             "xanchor": "left",
             "x": 0.0,
         },
-        margin={"l": 48, "r": 24, "t": 52 if show_title else 24, "b": 72},
+        margin={"l": 48, "r": 24, "t": 52 if show_title else 20, "b": 72},
         hovermode="x unified",
     )
     return fig
@@ -139,7 +139,7 @@ def build_integral_chart(
                     mode="lines",
                     line={"width": 0},
                     fill="tozeroy",
-                    fillcolor="rgba(31, 111, 84, 0.14)",
+                    fillcolor="rgba(15, 118, 110, 0.12)",
                     name=f"Area Trapesium [{a:g}, {b:g}]",
                     hoverinfo="skip",
                 )
