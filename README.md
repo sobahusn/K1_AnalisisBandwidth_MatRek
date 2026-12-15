@@ -48,6 +48,32 @@ Sesuai pedoman etika akademik, seluruh berkas di folder `data/` diklasifikasikan
 - Seluruh perhitungan analitis (SymPy) dan numerik (SciPy) dapat diverifikasi ulang langsung dari kode sumber di folder `core/`.
 - Data simulasi dan data hasil pengukuran langsung dipisahkan secara tegas tanpa fabrikasi hasil pengukuran.
 
+## Instalasi & Menjalankan Aplikasi
+
+Pastikan **Python 3.12+** sudah terpasang di perangkat Anda.
+
+### Opsi 1: Menggunakan `uv` (Direkomendasikan)
+
+```bash
+git clone <url-repositori>
+cd K1_AnalisisBandwidth_MatRek
+uv sync
+uv run streamlit run app.py
+```
+
+### Opsi 2: Menggunakan `pip` & `venv`
+
+```bash
+git clone <url-repositori>
+cd K1_AnalisisBandwidth_MatRek
+python3 -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Aplikasi akan berjalan secara lokal pada `http://localhost:8501`.
+
 ## Struktur Direktori
 
 ```text
