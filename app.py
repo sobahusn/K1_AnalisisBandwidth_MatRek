@@ -1,4 +1,4 @@
-"""Entry point utama aplikasi Streamlit dengan router st.navigation() dan Tema Editorial Ilmiah."""
+"""Entry point utama aplikasi Streamlit dengan router st.navigation() dan Tema Flat Modern."""
 
 from __future__ import annotations
 
@@ -17,20 +17,20 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
         :root {
-            --bg-canvas: #FAF7F2;
-            --bg-sidebar: #F4EFE6;
-            --bg-card: #FFFFFF;
-            --bg-muted: #EFE8DF;
-            --border-hairline: #E7E0D6;
-            --accent-primary: #7C2D12;
-            --accent-hover: #612214;
-            --text-primary: #1C1917;
-            --text-secondary: #6B625B;
-            --status-valid: #1F6F54;
-            --status-invalid: #B91C1C;
+            --bg-canvas: #F8FAFC;
+            --bg-surface: #FFFFFF;
+            --bg-secondary: #F1F5F9;
+            --border-hairline: #E2E8F0;
+            --accent-primary: #1D4ED8;
+            --accent-hover: #1E40AF;
+            --text-primary: #0F172A;
+            --text-secondary: #64748B;
+            --status-valid: #0F766E;
+            --status-warning: #B45309;
+            --status-error: #B91C1C;
         }
 
         html, body, [class*="css"], .stApp {
@@ -40,8 +40,8 @@ st.markdown(
         }
 
         .block-container {
-            padding: 1.75rem 2.25rem 2.5rem 2.25rem;
             max-width: 1360px;
+            padding: 1.5rem 2.25rem 2.5rem 2.25rem;
         }
 
         /* Sembunyikan dekorasi & tombol Deploy, tetap sisakan toggle sidebar */
@@ -54,33 +54,33 @@ st.markdown(
             background: transparent !important;
         }
 
-        h1, h2, h3, .editorial-page-header h1, .brand-title {
-            font-family: 'Newsreader', Georgia, serif !important;
+        h1, h2, h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
             color: var(--text-primary);
-            letter-spacing: -0.015em;
+            letter-spacing: -0.02em;
         }
 
-        .editorial-page-header {
+        .flat-page-header {
             margin-bottom: 1.25rem;
         }
-        .editorial-page-header h1 {
-            font-size: 2.15rem;
-            font-weight: 600;
-            line-height: 1.15;
-            margin: 0 0 0.3rem 0;
+        .flat-page-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin: 0 0 0.25rem 0;
         }
-        .editorial-subtitle {
-            font-size: 0.95rem;
+        .flat-subtitle {
+            font-size: 0.94rem;
             color: var(--text-secondary);
             margin: 0;
         }
 
         /* Sidebar */
         [data-testid="stSidebar"] {
-            background-color: var(--bg-sidebar);
+            background-color: var(--bg-surface);
             border-right: 1px solid var(--border-hairline);
-            min-width: 250px;
-            max-width: 270px;
+            min-width: 248px;
+            max-width: 268px;
         }
         [data-testid="stSidebarHeader"] {
             padding-bottom: 0.1rem;
@@ -89,10 +89,10 @@ st.markdown(
         [data-testid="stSidebarNav"]::before {
             content: "K1-Matrek";
             display: block;
-            font-family: 'Newsreader', Georgia, serif;
-            font-size: 1.5rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.35rem;
             font-weight: 700;
-            line-height: 1.15;
+            line-height: 1.2;
             color: var(--text-primary);
             padding: 0.2rem 1.25rem 0.15rem 1.25rem;
         }
@@ -101,7 +101,7 @@ st.markdown(
             display: block;
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 0.78rem;
-            font-weight: 400;
+            font-weight: 500;
             color: var(--text-secondary);
             padding: 0 1.25rem 0.85rem 1.25rem;
             margin-bottom: 0.35rem;
@@ -119,14 +119,14 @@ st.markdown(
 
         [data-testid="stSidebarNavLink"] {
             border-radius: 6px !important;
-            padding: 0.42rem 0.7rem !important;
+            padding: 0.42rem 0.75rem !important;
             margin: 0.1rem 0 !important;
             color: var(--text-primary) !important;
             font-weight: 500 !important;
-            font-size: 0.9rem !important;
+            font-size: 0.89rem !important;
         }
         [data-testid="stSidebarNavLink"]:hover {
-            background-color: var(--bg-muted) !important;
+            background-color: var(--bg-secondary) !important;
         }
         [data-testid="stSidebarNavLink"][aria-current="page"] {
             background-color: var(--accent-primary) !important;
@@ -139,8 +139,8 @@ st.markdown(
 
         /* Sidebar active dataset card */
         .sidebar-dataset-card {
-            background-color: var(--bg-muted);
-            border: 1px solid #DFD5C8;
+            background-color: var(--bg-canvas);
+            border: 1px solid var(--border-hairline);
             border-radius: 8px;
             padding: 0.8rem 0.9rem;
             margin-top: 1.25rem;
@@ -160,7 +160,7 @@ st.markdown(
             display: flex;
             align-items: flex-start;
             gap: 0.45rem;
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             font-weight: 600;
             color: var(--text-primary);
             margin-bottom: 0.3rem;
@@ -179,84 +179,73 @@ st.markdown(
             background-color: var(--status-valid);
         }
         .status-dot.invalid {
-            background-color: var(--status-invalid);
+            background-color: var(--status-error);
         }
         .sidebar-dataset-meta {
-            font-size: 0.78rem;
+            font-size: 0.77rem;
             color: var(--text-secondary);
             line-height: 1.45;
         }
 
-        /* Bordered containers */
+        /* Bordered containers: flat white surface */
         [data-testid="stVerticalBlockBorderWrapper"] {
-            background-color: var(--bg-card);
+            background-color: var(--bg-surface);
             border: 1px solid var(--border-hairline) !important;
             border-radius: 8px !important;
             box-shadow: none !important;
         }
 
-        /* Editorial summary cards */
-        .editorial-card {
+        /* Flat metric cards */
+        .flat-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
             border-radius: 8px;
             padding: 0.95rem 1.1rem;
-            min-height: 108px;
+            min-height: 104px;
             height: 100%;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             box-shadow: none;
         }
-        .editorial-card.tone-sage {
-            background-color: #EAF2EC;
-            border: 1px solid #D4E4D8;
-        }
-        .editorial-card.tone-peach {
-            background-color: #F9EFE5;
-            border: 1px solid #EAD8C7;
-        }
-        .editorial-card.tone-stone {
-            background-color: #F3EFEA;
-            border: 1px solid #E3DCD2;
-        }
-        .editorial-card.tone-white {
-            background-color: #FFFFFF;
-            border: 1px solid #E7E0D6;
-        }
-        .editorial-card-label {
+        .flat-card-label {
             font-size: 0.78rem;
             font-weight: 500;
             color: var(--text-secondary);
-            margin-bottom: 0.3rem;
+            margin-bottom: 0.25rem;
         }
-        .editorial-card-value {
-            font-family: 'Newsreader', Georgia, serif;
-            font-size: 1.45rem;
+        .flat-card-value {
+            font-size: 1.38rem;
             font-weight: 700;
             color: var(--text-primary);
-            line-height: 1.2;
+            line-height: 1.25;
             font-variant-numeric: tabular-nums;
             word-break: break-word;
         }
-        .editorial-card-sub {
+        .flat-card-value.mono {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.02rem;
+            font-weight: 600;
+        }
+        .flat-card-sub {
             font-size: 0.76rem;
-            color: var(--text-secondary);
             margin-top: 0.35rem;
             font-variant-numeric: tabular-nums;
         }
-        .editorial-card-sub.accent {
-            color: var(--status-valid);
-            font-weight: 600;
-        }
+        .flat-card-sub.muted { color: var(--text-secondary); }
+        .flat-card-sub.valid { color: var(--status-valid); font-weight: 600; }
+        .flat-card-sub.warning { color: var(--status-warning); font-weight: 600; }
+        .flat-card-sub.error { color: var(--status-error); font-weight: 600; }
 
-        /* Native st.metric tabular alignment */
+        /* Native st.metric */
         [data-testid="stMetric"] {
-            background-color: var(--bg-card);
+            background-color: var(--bg-surface);
             border: 1px solid var(--border-hairline);
             border-radius: 8px;
             padding: 0.8rem 0.95rem;
+            box-shadow: none;
         }
         [data-testid="stMetricValue"] {
-            font-family: 'Newsreader', Georgia, serif;
             color: var(--text-primary);
             font-weight: 700;
             font-variant-numeric: tabular-nums;
@@ -271,7 +260,6 @@ st.markdown(
             font-weight: 600 !important;
             font-size: 0.88rem !important;
             box-shadow: none !important;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
         }
         .stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"] {
             background-color: var(--accent-primary) !important;
@@ -283,20 +271,25 @@ st.markdown(
             border-color: var(--accent-hover) !important;
         }
         .stButton > button[kind="secondary"], .stDownloadButton > button[kind="secondary"] {
-            background-color: var(--bg-card) !important;
+            background-color: var(--bg-surface) !important;
             border: 1px solid var(--border-hairline) !important;
             color: var(--text-primary) !important;
         }
         .stButton > button[kind="secondary"]:hover, .stDownloadButton > button[kind="secondary"]:hover {
-            background-color: var(--bg-muted) !important;
-            border-color: #D7CEC2 !important;
+            background-color: var(--bg-secondary) !important;
+            border-color: #CBD5E1 !important;
         }
 
-        /* Segmented control & tabs: controlled editorial radius */
+        /* Inputs & selects: 6px radius */
+        [data-baseweb="input"], [data-baseweb="select"] > div, textarea {
+            border-radius: 6px !important;
+        }
+
+        /* Segmented control: 6px radius */
         [data-baseweb="button-group"] {
-            background-color: var(--bg-muted);
+            background-color: var(--bg-secondary);
             padding: 3px;
-            border-radius: 8px;
+            border-radius: 6px;
             border: 1px solid var(--border-hairline);
         }
         [data-baseweb="button-group"] button {
@@ -320,9 +313,10 @@ st.markdown(
 
         /* Expander */
         [data-testid="stExpander"] {
-            background-color: var(--bg-card);
+            background-color: var(--bg-surface);
             border: 1px solid var(--border-hairline) !important;
             border-radius: 8px !important;
+            box-shadow: none !important;
         }
     </style>
     """,
