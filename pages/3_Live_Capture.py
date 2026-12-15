@@ -11,7 +11,7 @@ import streamlit as st
 
 from core.plotting import COLOR_PRIMARY, _apply_base_layout
 from core.state_manager import set_active_dataset
-from core.ui import render_editorial_card, render_page_header
+from core.ui import render_flat_card, render_page_header
 
 render_page_header(
     "Live Capture Jaringan Lokal",
@@ -55,27 +55,39 @@ def _build_live_fig(df: pd.DataFrame) -> go.Figure:
 with st.container(border=True):
     st.subheader("Konfigurasi Perekaman")
     st.caption(
-        "Jalankan aktivitas jaringan ringan seperti mengunduh berkas atau memutar video saat perekaman berlangsung agar variasi beban terlihat."
+        "Jalankan aktivitas jaringan ringan seperti mengunduh berkas atau memutar video saat perekaman berlangsung."
     )
-    c1, c2, c3 = st.columns(3)
+    c1, c2, c3, c4 = st.columns([1, 1, 1.3, 1], gap="medium")
     duration_sec = c1.number_input(
-        "Durasi Rekam (detik)", min_value=5, max_value=120, value=15, step=5
+        "Durasi (detik)", min_value=5, max_value=120, value=15, step=5
     )
     interval_sec = c2.selectbox(
-        "Interval Sampling (detik)", options=[0.5, 1.0, 2.0], index=1
+        "Interval (detik)", options=[0.5, 1.0, 2.0], index=1
     )
     direction = c3.selectbox(
         "Arah Trafik",
         options=["Total (Download + Upload)", "Download (Recv)", "Upload (Sent)"],
         index=0,
     )
+    with c4:
+        st.write("")
+        st.write("")
+        start_capture = st.button("Mulai Perekaman", type="primary", width="stretch")
 
-    if st.button("Mulai Perekaman", type="primary"):
+st.write("")
+
+with st.container(border=True):
+    st.subheader("Grafik Trafik Real-Time")
+    progress_placeholder = st.empty()
+    chart_placeholder = st.empty()
+    metric_placeholder = st.empty()
+
+    if start_capture:
         try:
             total_steps = max(3, int(duration_sec / interval_sec))
-            progress_bar = st.progress(0, text="Memulai perekaman jaringan...")
-            chart_placeholder = st.empty()
-            metric_placeholder = st.empty()
+            progress_bar = progress_placeholder.progress(
+                0, text="Memulai perekaman jaringan..."
+            )
 
             records: list[dict[str, float]] = []
             start_time = time.perf_counter()
@@ -104,16 +116,29 @@ with st.container(border=True):
                     f"Sampel {step}/{total_steps} | Waktu: {elapsed:.1f} detik | Laju terakhir: {mbps:.3f} Mbps"
                 )
                 progress_bar.progress(
-                    step / total_steps, text=f"Merekam sampel {step} dari {total_steps}..."
+                    step / total_steps,
+                    text=f"Merekam sampel {step} dari {total_steps}...",
                 )
 
-            progress_bar.empty()
+            progress_placeholder.empty()
             captured_df = pd.DataFrame(records)
             st.session_state["last_capture_df"] = captured_df
             st.session_state["capture_direction"] = direction
             st.success(f"Perekaman selesai ({len(captured_df)} titik sampel).")
         except (OSError, RuntimeError) as exc:
             st.error(f"Perekaman gagal dijalankan pada lingkungan ini. Detail: {exc}")
+    else:
+        last_preview: pd.DataFrame = st.session_state.get(
+            "last_capture_df", pd.DataFrame()
+        )
+        if not last_preview.empty:
+            chart_placeholder.plotly_chart(
+                _build_live_fig(last_preview), width="stretch"
+            )
+        else:
+            st.info(
+                "Tekan tombol 'Mulai Perekaman' di atas untuk melihat grafik laju bandwidth secara langsung."
+            )
 
 st.write("")
 
@@ -121,15 +146,24 @@ last_df: pd.DataFrame = st.session_state.get("last_capture_df", pd.DataFrame())
 if not last_df.empty:
     with st.container(border=True):
         st.subheader("Hasil Perekaman Terakhir")
-        col_tbl, col_act = st.columns([1.8, 1], gap="large")
+        col_tbl, col_act = st.columns([1.8, 1], gap="medium")
         with col_tbl:
             st.dataframe(last_df, width="stretch", hide_index=True)
         with col_act:
-            render_editorial_card("Jumlah sampel", f"{len(last_df)}", "Titik waktu", tone="sage")
+            render_flat_card("Jumlah sampel", f"{len(last_df)}", "Titik waktu")
             st.write("")
-            render_editorial_card("Rata-rata laju", f"{last_df['bandwidth'].mean():.3f} Mbps", "Sepanjang sesi", tone="stone")
+            render_flat_card(
+                "Rata-rata laju",
+                f"{last_df['bandwidth'].mean():.3f} Mbps",
+                "Sepanjang sesi",
+            )
             st.write("")
-            render_editorial_card("Puncak laju", f"{last_df['bandwidth'].max():.3f} Mbps", "Nilai tertinggi", tone="peach")
+            render_flat_card(
+                "Puncak laju",
+                f"{last_df['bandwidth'].max():.3f} Mbps",
+                "Nilai tertinggi",
+                subtitle_tone="valid",
+            )
             st.write("")
             if st.button("Gunakan sebagai Dataset Aktif", type="primary", width="stretch"):
                 capture_label = (
@@ -141,8 +175,3 @@ if not last_df.empty:
                 st.success(
                     "Data rekaman kini menjadi dataset aktif. Lanjutkan ke halaman 2 · Model & Integral."
                 )
-else:
-    with st.container(border=True):
-        st.info(
-            "Belum ada data rekaman pada sesi ini. Tekan tombol 'Mulai Perekaman' di atas untuk mengambil sampel."
-        )

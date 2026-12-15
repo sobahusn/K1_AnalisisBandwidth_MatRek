@@ -1,4 +1,4 @@
-"""Unduh grafik PNG resolusi tinggi dan dataset CSV bersih."""
+"""Unduh grafik PNG resolusi tinggi, CSV bersih, dan draf laporan."""
 
 from __future__ import annotations
 
@@ -10,21 +10,21 @@ from core.calculus import (
     compute_numeric_integrals,
     convert_integral_units,
 )
-from core.fitting import fit_polynomial
+from core.fitting import fit_polynomial, format_polynomial_text
 from core.plotting import (
     build_comparison_bar_chart,
     build_integral_chart,
     export_figure_png,
 )
 from core.state_manager import get_active_state, validate_dataset
-from core.ui import render_editorial_card, render_page_header
+from core.ui import render_flat_card, render_page_header
 
 state = get_active_state()
 is_valid, status_msg = validate_dataset(state.df)
 
 render_page_header(
     "Ekspor & Laporan",
-    "Unduh dataset bersih dan grafik resolusi tinggi hasil analisis.",
+    "Unduh dataset bersih, grafik resolusi tinggi, serta draf laporan hasil analisis.",
 )
 
 if not is_valid:
@@ -67,11 +67,11 @@ fig_comp = build_comparison_bar_chart(
 
 s1, s2, s3 = st.columns(3, gap="medium")
 with s1:
-    render_editorial_card("Dataset aktif", state.dataset_name, f"{len(state.df)} titik · d = {degree}", tone="sage")
+    render_flat_card("Dataset aktif", state.dataset_name, f"{len(state.df)} titik · d = {degree}")
 with s2:
-    render_editorial_card("Total analitis", f"{u_ana.megabytes:,.2f} MB", f"{u_ana.gigabytes:,.4f} GB", tone="peach", subtitle_accent=True)
+    render_flat_card("Total analitis", f"{u_ana.megabytes:,.2f} MB", f"{u_ana.gigabytes:,.4f} GB", subtitle_tone="valid")
 with s3:
-    render_editorial_card("Kecocokan model", f"R² = {fit_res.r_squared:.4f}", f"RMSE = {fit_res.rmse:.3f} {state.rate_unit}", tone="stone")
+    render_flat_card("Kecocokan model", f"R² = {fit_res.r_squared:.4f}", f"RMSE = {fit_res.rmse:.3f} {state.rate_unit}")
 
 st.write("")
 
@@ -114,3 +114,51 @@ with st.container(border=True):
             )
         except (ValueError, RuntimeError) as exc:
             st.warning(f"Ekspor PNG membutuhkan paket kaleido. Detail: {exc}")
+
+st.write("")
+
+poly_text = format_polynomial_text(fit_res.coefficients, precision=4)
+
+draft_report = f"""## 4.2 Data Pengamatan dan Periode Analisis
+Penelitian ini menggunakan dataset "{state.dataset_name}" yang terdiri dari {len(state.df)} titik pengamatan waktu pada selang [{a_val:g}, {b_val:g}] {state.time_unit}. Laju transfer data diukur dalam satuan {state.rate_unit}, dengan nilai minimum {state.df['bandwidth'].min():.2f} {state.rate_unit}, maksimum {state.df['bandwidth'].max():.2f} {state.rate_unit}, dan rata-rata {state.df['bandwidth'].mean():.2f} {state.rate_unit}.
+
+## 4.3 Pemodelan Fungsi Kontinu B(t)
+Berdasarkan metode kuadrat terkecil (regresi polinomial derajat {degree}), kurva laju bandwidth terhadap waktu dimodelkan sebagai:
+{poly_text}
+
+Evaluasi kecocokan model terhadap titik observasi menghasilkan koefisien determinasi R² = {fit_res.r_squared:.4f} dan Root Mean Square Error (RMSE) = {fit_res.rmse:.4f} {state.rate_unit}.
+
+## 4.4 Perhitungan Total Transfer Data Secara Analitis
+Total volume data selama periode [{a_val:g}, {b_val:g}] {state.time_unit} diperoleh melalui integral tentu fungsi B(t):
+- Nilai integral mentah: {u_ana.raw_value:,.4f} {u_ana.raw_unit_label}
+- Konversi Megabit: {u_ana.megabits:,.2f} Mb
+- Konversi Megabyte (desimal, 1 MB = 8 Mb): {u_ana.megabytes:,.2f} MB
+- Konversi Gigabyte (1 GB = 1000 MB): {u_ana.gigabytes:,.4f} GB
+
+## 4.5 Perbandingan Integral Analitis dengan Metode Numerik
+Hasil integral analitis dibandingkan dengan pendekatan numerik pada {numeric_res.n_points_used} titik data diskrit dalam selang yang sama:
+- Integral Analitis (Polinomial d={degree}): {u_ana.megabytes:,.2f} MB ({u_ana.gigabytes:,.4f} GB)
+- Aturan Trapesium: {u_trap.megabytes:,.2f} MB (galat relatif {comp.trapezoid_rel_error_pct:.3f}%)
+- Aturan Simpson: {u_simp.megabytes:,.2f} MB (galat relatif {comp.simpson_rel_error_pct:.3f}%)
+
+Perbedaan nilai antar metode muncul karena pendekatan polinomial menghaluskan fluktuasi data observasi, sedangkan Trapesium dan Simpson menjumlahkan luas pias langsung dari titik sampel diskrit.
+
+## 4.6 Asumsi dan Keterbatasan Model
+1. Fungsi B(t) mengasumsikan laju transfer kontinu pada [{a_val:g}, {b_val:g}], sedangkan trafik paket jaringan di lapisan fisik bersifat diskrit dan rentan lonjakan mendadak.
+2. Pemilihan derajat polinomial perlu dibatasi agar model tidak mengalami osilasi berlebihan (overfitting) di antara titik sampel.
+3. Model polinomial hanya sah untuk interpolasi dalam rentang pengamatan; ekstrapolasi di luar [{t_obs.min():g}, {t_obs.max():g}] {state.time_unit} dapat menghasilkan prediksi tidak realistis seperti nilai bandwidth negatif.
+"""
+
+with st.container(border=True):
+    st.subheader("Draf Laporan (Subbab 4.2–4.6)")
+    edited_draft = st.text_area(
+        "Sunting draf sebelum diunduh atau disalin", value=draft_report, height=380
+    )
+
+    st.download_button(
+        label="Unduh Draf Laporan (Markdown)",
+        data=edited_draft.encode("utf-8"),
+        file_name="draf_subbab_4_2_sampai_4_6.md",
+        mime="text/markdown",
+        type="primary",
+    )

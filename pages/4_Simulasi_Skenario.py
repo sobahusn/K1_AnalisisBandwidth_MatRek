@@ -15,7 +15,7 @@ from core.calculus import (
 from core.fitting import evaluate_polynomial, fit_polynomial
 from core.plotting import build_comparison_bar_chart, build_extrapolation_chart
 from core.state_manager import get_active_state, validate_dataset
-from core.ui import render_editorial_card, render_page_header
+from core.ui import render_flat_card, render_page_header
 
 state = get_active_state()
 is_valid, status_msg = validate_dataset(state.df)
@@ -48,40 +48,31 @@ u_simp = convert_integral_units(comp.simpson_raw, state.time_unit, state.rate_un
 
 c1, c2, c3 = st.columns(3, gap="medium")
 with c1:
-    render_editorial_card(
+    render_flat_card(
         label="Analitis (acuan)",
         value=f"{u_ana.megabytes:,.2f} MB",
         subtitle=f"Polinomial derajat d = {degree} · [{a_val:g}, {b_val:g}] {state.time_unit}",
-        tone="sage",
+        subtitle_tone="valid",
     )
 with c2:
-    render_editorial_card(
+    render_flat_card(
         label="Trapesium",
         value=f"{u_trap.megabytes:,.2f} MB",
         subtitle=f"Galat relatif {comp.trapezoid_rel_error_pct:.3f}%",
-        tone="stone",
     )
 with c3:
-    render_editorial_card(
+    render_flat_card(
         label="Simpson",
         value=f"{u_simp.megabytes:,.2f} MB",
         subtitle=f"Galat relatif {comp.simpson_rel_error_pct:.3f}%",
-        tone="peach",
     )
 
 st.write("")
-view_mode = st.segmented_control(
-    "Sub-tampilan validasi",
-    options=["Perbandingan", "Sensitivitas derajat", "Keterbatasan model"],
-    default="Perbandingan",
-    label_visibility="collapsed",
+tab_comp, tab_deg, tab_limit = st.tabs(
+    ["Perbandingan", "Sensitivitas derajat", "Keterbatasan model"]
 )
-if view_mode is None:
-    view_mode = "Perbandingan"
 
-st.write("")
-
-if view_mode == "Perbandingan":
+with tab_comp:
     col_chart, col_tbl = st.columns([1.25, 1], gap="medium")
     with col_chart:
         with st.container(border=True):
@@ -122,7 +113,7 @@ if view_mode == "Perbandingan":
                 f"pada selang [{a_val:g}, {b_val:g}] {state.time_unit}. Galat relatif diukur terhadap hasil analitis."
             )
 
-elif view_mode == "Sensitivitas derajat":
+with tab_deg:
     with st.container(border=True):
         st.subheader("Evaluasi Derajat Polinomial (R², RMSE, dan Total Analitis)")
         max_deg = max(1, min(6, len(t_obs) - 1))
@@ -146,7 +137,7 @@ elif view_mode == "Sensitivitas derajat":
             "Derajat yang lebih tinggi selalu menurunkan RMSE pada titik sampel, tetapi berisiko menimbulkan osilasi berlebih di luar titik observasi."
         )
 
-else:
+with tab_limit:
     with st.container(border=True):
         st.subheader("Uji Ekstrapolasi di Luar Domain Pengamatan")
         max_deg = max(1, min(6, len(t_obs) - 1))
@@ -168,7 +159,9 @@ else:
         )
 
         extrap_fit = fit_polynomial(t_obs, b_obs, degree=extrap_degree)
-        t_out = np.linspace(float(t_obs.max()), float(t_obs.max()) + float(extra_horizon), 120)
+        t_out = np.linspace(
+            float(t_obs.max()), float(t_obs.max()) + float(extra_horizon), 120
+        )
         b_out = evaluate_polynomial(extrap_fit.coefficients, t_out)
 
         if np.any(b_out < 0):

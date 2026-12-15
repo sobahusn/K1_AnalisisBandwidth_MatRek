@@ -13,7 +13,7 @@ from core.calculus import (
 from core.fitting import fit_polynomial, format_polynomial_text
 from core.plotting import build_custom_function_chart, build_integral_chart
 from core.state_manager import get_active_state, validate_dataset
-from core.ui import render_editorial_card, render_page_header
+from core.ui import render_flat_card, render_page_header
 
 state = get_active_state()
 
@@ -135,7 +135,10 @@ if model_source == "Manual":
 
         with chart_col:
             with st.container(border=True):
-                st.subheader("Kurva B(t) dan luas di bawahnya")
+                st.markdown(
+                    '<h3 style="font-size: 1.15rem; margin: 0 0 0.5rem 0;">Kurva B(t) dan luas di bawahnya</h3>',
+                    unsafe_allow_html=True,
+                )
                 fig = build_custom_function_chart(
                     t_grid=t_grid,
                     b_grid=b_grid,
@@ -151,26 +154,24 @@ if model_source == "Manual":
         st.write("")
         m1, m2, m3 = st.columns(3, gap="medium")
         with m1:
-            render_editorial_card(
+            render_flat_card(
                 label="Persamaan",
                 value=f"B(t) = {expr_str}",
                 subtitle="Input simbolik manual",
-                tone="sage",
+                mono_value=True,
             )
         with m2:
-            render_editorial_card(
+            render_flat_card(
                 label="Integral ∫B(t)dt",
                 value=f"{unit_res.megabytes:,.2f} MB",
                 subtitle=f"[{a_val:g}, {b_val:g}] {state.time_unit} · {unit_res.gigabytes:,.4f} GB",
-                tone="peach",
-                subtitle_accent=True,
+                subtitle_tone="valid",
             )
         with m3:
-            render_editorial_card(
+            render_flat_card(
                 label="Rata-rata B̄",
                 value=f"{mean_b:,.2f} {state.rate_unit}",
                 subtitle="1/(b-a) ∫B(t)dt",
-                tone="stone",
             )
 
         st.write("")
@@ -206,7 +207,7 @@ mean_b = analytical_res.value_raw / (b_val - a_val)
 with chart_col:
     with st.container(border=True):
         st.markdown(
-            '<h3 style="font-size: 1.2rem; margin: 0 0 0.5rem 0;">Kurva B(t) dan luas di bawahnya</h3>',
+            '<h3 style="font-size: 1.15rem; margin: 0 0 0.5rem 0;">Kurva B(t) dan luas di bawahnya</h3>',
             unsafe_allow_html=True,
         )
         chart_choice = st.segmented_control(
@@ -238,26 +239,24 @@ poly_text = format_polynomial_text(fit_res.coefficients, precision=3)
 
 m1, m2, m3 = st.columns(3, gap="medium")
 with m1:
-    render_editorial_card(
+    render_flat_card(
         label="Persamaan",
         value=poly_text,
         subtitle=f"R² = {fit_res.r_squared:.4f} · RMSE = {fit_res.rmse:.3f} {state.rate_unit}",
-        tone="sage",
+        mono_value=True,
     )
 with m2:
-    render_editorial_card(
+    render_flat_card(
         label="Integral ∫B(t)dt",
         value=f"{unit_res.megabytes:,.2f} MB",
         subtitle=f"[{a_val:g}, {b_val:g}] {state.time_unit} ({unit_res.gigabytes:,.4f} GB)",
-        tone="peach",
-        subtitle_accent=True,
+        subtitle_tone="valid",
     )
 with m3:
-    render_editorial_card(
+    render_flat_card(
         label="Rata-rata B̄",
         value=f"{mean_b:,.2f} {state.rate_unit}",
         subtitle="1/(b-a) ∫B(t)dt",
-        tone="stone",
     )
 
 st.write("")

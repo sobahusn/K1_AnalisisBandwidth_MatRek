@@ -15,7 +15,7 @@ from core.state_manager import (
     set_active_dataset,
     validate_dataset,
 )
-from core.ui import render_editorial_card, render_page_header
+from core.ui import render_flat_card, render_page_header
 
 state = get_active_state()
 
@@ -25,17 +25,12 @@ render_page_header(
 )
 
 with st.container(border=True):
-    st.subheader("Sumber Data")
-    source_mode = st.segmented_control(
-        "Pilih sumber data",
-        options=["Dataset Preset", "Unggah CSV / XLSX", "Input Manual Cepat"],
-        default="Dataset Preset",
-        label_visibility="collapsed",
+    st.subheader("Sumber Data & Satuan")
+    tab_preset, tab_upload, tab_manual = st.tabs(
+        ["Dataset Preset", "Unggah CSV / XLSX", "Input Manual Cepat"]
     )
-    if source_mode is None:
-        source_mode = "Dataset Preset"
 
-    if source_mode == "Dataset Preset":
+    with tab_preset:
         preset_names = list(PRESET_DATASETS.keys())
         default_idx = (
             preset_names.index(state.dataset_name)
@@ -55,7 +50,7 @@ with st.container(border=True):
             st.success(f"Dataset '{selected_preset}' dimuat ({len(df_preset)} titik).")
             st.rerun()
 
-    elif source_mode == "Unggah CSV / XLSX":
+    with tab_upload:
         st.markdown(
             "Berkas harus memuat minimal 2 kolom numerik: kolom pertama sebagai `waktu` dan kolom kedua sebagai `bandwidth`."
         )
@@ -90,7 +85,7 @@ with st.container(border=True):
                     f"Gagal membaca berkas. Pastikan format CSV atau XLSX tidak rusak. Detail: {exc}"
                 )
 
-    else:
+    with tab_manual:
         st.markdown(
             "Masukkan angka dipisahkan koma (misalnya `0, 1, 2, 3, 4, 5, 6`) untuk langsung membentuk tabel baru."
         )
@@ -102,7 +97,7 @@ with st.container(border=True):
             "Deret Bandwidth B(t)", placeholder="2, 3, 5, 4, 7, 6, 3"
         )
 
-        btn_col1, btn_col2 = st.columns([1, 1])
+        btn_col1, btn_col2 = st.columns(2)
         if btn_col1.button("Terapkan Input Manual", type="primary"):
             try:
                 t_vals = [
@@ -140,11 +135,8 @@ with st.container(border=True):
             set_active_dataset(starter_df, "Input Manual (Edit Tabel)")
             st.rerun()
 
-st.write("")
-
-with st.container(border=True):
-    st.subheader("Pengaturan Satuan dan Penyuntingan Data")
-    unit_col1, unit_col2 = st.columns(2)
+    st.divider()
+    unit_col1, unit_col2 = st.columns(2, gap="medium")
     time_options = list(TIME_UNITS.keys())
     rate_options = list(RATE_UNITS)
 
@@ -163,6 +155,10 @@ with st.container(border=True):
         st.session_state["time_unit"] = chosen_time
         st.session_state["rate_unit"] = chosen_rate
 
+st.write("")
+
+with st.container(border=True):
+    st.subheader("Editor Tabel Data")
     edited_df = st.data_editor(
         state.df,
         num_rows="dynamic",
@@ -203,30 +199,27 @@ st.write("")
 current_state = get_active_state()
 is_valid, status_msg = validate_dataset(current_state.df)
 if is_valid:
-    st.subheader("Statistik Deskriptif Dataset Aktif")
     c1, c2, c3, c4 = st.columns(4, gap="medium")
     with c1:
-        render_editorial_card("Jumlah titik", f"{len(current_state.df)}", "Baris waktu unik", tone="sage")
+        render_flat_card("Jumlah Titik", f"{len(current_state.df)}", "Baris waktu unik")
     with c2:
-        render_editorial_card(
-            "Durasi total",
+        render_flat_card(
+            "Durasi Total",
             f"{current_state.df['waktu'].max() - current_state.df['waktu'].min():g} {current_state.time_unit}",
             f"[{current_state.df['waktu'].min():g}, {current_state.df['waktu'].max():g}] {current_state.time_unit}",
-            tone="stone",
         )
     with c3:
-        render_editorial_card(
-            "Laju minimum",
+        render_flat_card(
+            "Laju Minimum",
             f"{current_state.df['bandwidth'].min():.2f} {current_state.rate_unit}",
             "Batas bawah sampel",
-            tone="stone",
         )
     with c4:
-        render_editorial_card(
-            "Laju maksimum",
+        render_flat_card(
+            "Laju Maksimum",
             f"{current_state.df['bandwidth'].max():.2f} {current_state.rate_unit}",
             "Puncak terukur",
-            tone="peach",
+            subtitle_tone="valid",
         )
 else:
     st.warning(status_msg)

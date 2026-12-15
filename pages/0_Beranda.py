@@ -9,7 +9,7 @@ from core.calculus import compute_analytical_integral, convert_integral_units
 from core.fitting import fit_polynomial
 from core.plotting import build_integral_chart
 from core.state_manager import get_active_state, validate_dataset
-from core.ui import render_editorial_card, render_page_header
+from core.ui import render_flat_card, render_page_header
 
 state = get_active_state()
 is_valid, status_msg = validate_dataset(state.df)
@@ -33,45 +33,41 @@ if is_valid:
 
     c1, c2, c3, c4 = st.columns(4, gap="medium")
     with c1:
-        render_editorial_card(
+        render_flat_card(
             label="Dataset",
             value=state.dataset_name,
             subtitle=f"{len(state.df)} titik observasi",
-            tone="sage",
         )
     with c2:
-        render_editorial_card(
+        render_flat_card(
             label="Rentang waktu",
             value=f"[{state.domain_a:g}, {state.domain_b:g}] {state.time_unit}",
             subtitle=f"Durasi {state.domain_b - state.domain_a:g} {state.time_unit}",
-            tone="stone",
         )
     with c3:
-        render_editorial_card(
+        render_flat_card(
             label="Rata-rata laju",
             value=f"{mean_b:,.2f} {state.rate_unit}",
             subtitle=f"R² = {fit_res.r_squared:.4f} (d = {state.poly_degree})",
-            tone="stone",
         )
     with c4:
-        render_editorial_card(
-            label="Total (analitis)",
+        render_flat_card(
+            label="Total analitis",
             value=f"{unit_res.megabytes:,.2f} MB",
             subtitle=f"{unit_res.gigabytes:,.4f} GB",
-            tone="peach",
-            subtitle_accent=True,
+            subtitle_tone="valid",
         )
 else:
     st.error(status_msg)
     c1, c2, c3, c4 = st.columns(4, gap="medium")
     with c1:
-        render_editorial_card("Dataset", state.dataset_name, "Perlu perbaikan", tone="stone")
+        render_flat_card("Dataset", state.dataset_name, "Perlu perbaikan", subtitle_tone="error")
     with c2:
-        render_editorial_card("Rentang waktu", "-", "Belum valid", tone="stone")
+        render_flat_card("Rentang waktu", "-", "Belum valid")
     with c3:
-        render_editorial_card("Rata-rata laju", "-", "Belum valid", tone="stone")
+        render_flat_card("Rata-rata laju", "-", "Belum valid")
     with c4:
-        render_editorial_card("Total (analitis)", "-", "Belum valid", tone="peach")
+        render_flat_card("Total analitis", "-", "Belum valid")
 
 st.write("")
 
