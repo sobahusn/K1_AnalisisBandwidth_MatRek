@@ -52,6 +52,13 @@ st.markdown(
         }
         header[data-testid="stHeader"] {
             background: transparent !important;
+            z-index: 999 !important;
+            pointer-events: auto !important;
+        }
+        [data-testid="stSidebarCollapsedControl"] {
+            visibility: visible !important;
+            pointer-events: auto !important;
+            z-index: 1000 !important;
         }
 
         h1, h2, h3 {
@@ -317,6 +324,84 @@ st.markdown(
             border: 1px solid var(--border-hairline) !important;
             border-radius: 8px !important;
             box-shadow: none !important;
+        }
+
+        /* LaTeX overflow protection */
+        .katex-display {
+            overflow-x: auto;
+            max-width: 100%;
+            padding-bottom: 0.25rem;
+        }
+
+        /* Responsive: Desktop (>= 1024px) */
+        @media (min-width: 1024px) {
+            .block-container {
+                max-width: 1360px;
+                padding: 1.5rem 2.25rem 2.5rem 2.25rem;
+            }
+            [data-testid="stSidebar"] {
+                min-width: 248px;
+                max-width: 268px;
+            }
+        }
+
+        /* Responsive: Tablet (768px - 1023px) */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .block-container {
+                padding: 1.25rem 1.25rem 2rem 1.25rem;
+            }
+            .flat-page-header h1, h1 {
+                font-size: 1.65rem !important;
+            }
+            [data-testid="stHorizontalBlock"] {
+                flex-wrap: wrap !important;
+                gap: 0.75rem !important;
+            }
+            [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+                min-width: calc(50% - 0.75rem) !important;
+                flex: 1 1 calc(50% - 0.75rem) !important;
+            }
+        }
+
+        /* Responsive: Mobile (< 768px) */
+        @media (max-width: 767px) {
+            .block-container {
+                padding: 1rem 0.9rem 2rem 0.9rem;
+            }
+            .flat-page-header h1, h1 {
+                font-size: 1.4rem !important;
+            }
+            .flat-card-value, [data-testid="stMetricValue"] {
+                font-size: 1.35rem !important;
+            }
+            .flat-card-value.mono {
+                font-size: 0.95rem !important;
+            }
+            [data-testid="stHorizontalBlock"] {
+                flex-direction: column !important;
+                gap: 0.75rem !important;
+            }
+            [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+                width: 100% !important;
+                min-width: 100% !important;
+                flex: 1 1 100% !important;
+            }
+            .stButton > button,
+            .stDownloadButton > button,
+            [data-baseweb="tab"],
+            [data-testid="stSidebarNavLink"],
+            [data-baseweb="button-group"] button {
+                min-height: 44px !important;
+            }
+            [data-baseweb="button-group"] {
+                flex-wrap: wrap !important;
+                max-width: 100% !important;
+            }
+            [data-baseweb="tab-list"] {
+                overflow-x: auto !important;
+                max-width: 100% !important;
+                flex-wrap: nowrap !important;
+            }
         }
     </style>
     """,
