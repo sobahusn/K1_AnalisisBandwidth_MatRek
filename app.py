@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import html
+import importlib
 
 import streamlit as st
 
+import core.ui as _core_ui
 from core.state_manager import get_active_state, init_session_state, validate_dataset
-from core.ui import flush_toast
+
+if not hasattr(_core_ui, "flush_toast") or not hasattr(_core_ui, "queue_toast"):
+    _core_ui = importlib.reload(_core_ui)
+flush_toast = _core_ui.flush_toast
 
 st.set_page_config(
     page_title="K1-Matrek | Analisis Luas di Bawah Kurva",
