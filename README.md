@@ -19,7 +19,7 @@ Proyek ini membangun model fungsi kontinu $B(t)$, menghitung akumulasi total tra
 | Model fungsi kontinu $B(t)$                | `pages/2_Model_Integral.py`, `core/fitting.py` (regresi polinomial), & `core/calculus.py` (Input Persamaan $B(t)$ Manual via SymPy)                    |
 | Hasil total transfer data (MB/GB)          | `pages/2_Model_Integral.py` & `core/calculus.py` (batas `[a, b]` via slider atau angka presisi)                                                        |
 | Kode Python & validasi numerik             | `pages/4_Simulasi_Skenario.py` (Analitis vs. Trapesium & Simpson, sensitivitas $R^2$/RMSE, uji ekstrapolasi + deteksi otomatis nilai negatif)          |
-| Penjelasan makna luas & keterbatasan model | `pages/0_Beranda.py`, `pages/4_Simulasi_Skenario.py`, & `pages/5_Ekspor_Laporan.py` (ekspor PNG resolusi tinggi, CSV bersih, & draf Subbab 4.2–4.6)    |
+| Penjelasan makna luas & keterbatasan model | `pages/0_Beranda.py`, `pages/4_Simulasi_Skenario.py`, & `pages/5_Ekspor_Laporan.py` (ekspor PNG resolusi tinggi & CSV bersih)                                |
 
 ## Desain Antarmuka & Responsivitas
 
