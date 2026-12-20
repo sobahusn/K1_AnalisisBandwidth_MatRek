@@ -15,7 +15,7 @@ from core.state_manager import (
     set_active_dataset,
     validate_dataset,
 )
-from core.ui import render_flat_card, render_page_header
+from core.ui import queue_toast, render_flat_card, render_page_header
 
 state = get_active_state()
 
@@ -47,7 +47,7 @@ with st.container(border=True):
             set_active_dataset(
                 df_preset, selected_preset, time_unit=t_unit, rate_unit=r_unit
             )
-            st.success(f"Dataset '{selected_preset}' dimuat ({len(df_preset)} titik).")
+            queue_toast("Dataset preset berhasil diterapkan.")
             st.rerun()
 
     with tab_upload:
@@ -72,7 +72,7 @@ with st.container(border=True):
                     )
                     if st.button("Terapkan Berkas Unggahan", type="primary"):
                         set_active_dataset(cleaned_df, f"Unggahan: {uploaded_file.name}")
-                        st.success(f"Berkas '{uploaded_file.name}' aktif untuk analisis.")
+                        queue_toast("File data berhasil diunggah dan diterapkan.")
                         st.rerun()
             except (
                 OSError,
@@ -123,7 +123,7 @@ with st.container(border=True):
                         st.error(manual_msg)
                     else:
                         set_active_dataset(manual_df, "Input Manual Cepat")
-                        st.success(f"Input manual diterapkan ({len(manual_df)} titik).")
+                        queue_toast("Data input manual berhasil diterapkan.")
                         st.rerun()
             except ValueError:
                 st.error("Format tidak valid. Pastikan hanya berisi angka dan tanda koma.")
@@ -133,6 +133,7 @@ with st.container(border=True):
                 {"waktu": [0.0, 1.0, 2.0], "bandwidth": [0.0, 0.0, 0.0]}
             )
             set_active_dataset(starter_df, "Input Manual (Edit Tabel)")
+            queue_toast("Tabel direset ke format kosong.")
             st.rerun()
 
     st.divider()
@@ -154,6 +155,7 @@ with st.container(border=True):
     if chosen_time != state.time_unit or chosen_rate != state.rate_unit:
         st.session_state["time_unit"] = chosen_time
         st.session_state["rate_unit"] = chosen_rate
+        st.toast("Satuan analisis diperbarui.")
 
 st.write("")
 
@@ -191,7 +193,7 @@ with st.container(border=True):
                 time_unit=chosen_time,
                 rate_unit=chosen_rate,
             )
-            st.success(f"Perubahan disimpan ({len(cleaned_edit)} titik waktu unik).")
+            queue_toast("Perubahan tabel data berhasil disimpan.")
             st.rerun()
 
 st.write("")

@@ -7,6 +7,7 @@ import html
 import streamlit as st
 
 from core.state_manager import get_active_state, init_session_state, validate_dataset
+from core.ui import flush_toast
 
 st.set_page_config(
     page_title="K1-Matrek | Analisis Luas di Bawah Kurva",
@@ -326,6 +327,18 @@ st.markdown(
             box-shadow: none !important;
         }
 
+        /* Toast notification: Flat Modern */
+        [data-testid="stToast"] {
+            background-color: var(--bg-surface) !important;
+            border: 1px solid var(--border-hairline) !important;
+            border-radius: 8px !important;
+            color: var(--text-primary) !important;
+            box-shadow: none !important;
+        }
+        [data-testid="stToast"] * {
+            color: var(--text-primary) !important;
+        }
+
         /* LaTeX overflow protection */
         .katex-display {
             overflow-x: auto;
@@ -456,3 +469,4 @@ with st.sidebar:
         st.warning(status_msg)
 
 pg.run()
+flush_toast()

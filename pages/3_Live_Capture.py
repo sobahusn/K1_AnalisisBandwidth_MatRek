@@ -11,7 +11,7 @@ import streamlit as st
 
 from core.plotting import COLOR_PRIMARY, _apply_base_layout
 from core.state_manager import set_active_dataset
-from core.ui import render_flat_card, render_page_header
+from core.ui import queue_toast, render_flat_card, render_page_header
 
 render_page_header(
     "Live Capture Jaringan Lokal",
@@ -126,6 +126,7 @@ with st.container(border=True):
             captured_df = pd.DataFrame(records)
             st.session_state["last_capture_df"] = captured_df
             st.session_state["capture_direction"] = direction
+            st.toast("Perekaman bandwidth jaringan selesai.")
             st.success(f"Perekaman selesai ({len(captured_df)} titik sampel).")
         except (OSError, RuntimeError) as exc:
             st.error(f"Perekaman gagal dijalankan pada lingkungan ini. Detail: {exc}")
@@ -176,6 +177,5 @@ if not last_df.empty:
                 set_active_dataset(
                     last_df, dataset_name=capture_label, time_unit="detik", rate_unit="Mbps"
                 )
-                st.success(
-                    "Data rekaman kini menjadi dataset aktif. Lanjutkan ke halaman 2 · Model & Integral."
-                )
+                queue_toast("Data hasil Live Capture berhasil diterapkan sebagai dataset aktif.")
+                st.rerun()

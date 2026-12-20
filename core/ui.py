@@ -25,6 +25,18 @@ def render_page_header(title: str, subtitle: str) -> None:
     )
 
 
+def queue_toast(message: str) -> None:
+    """Menyimpan pesan notifikasi sementara agar tetap tampil setelah st.rerun()."""
+    st.session_state["_pending_toast"] = message
+
+
+def flush_toast() -> None:
+    """Menampilkan dan menghapus pesan toast yang menunggu di session state."""
+    msg = st.session_state.pop("_pending_toast", None)
+    if msg:
+        st.toast(str(msg))
+
+
 def render_flat_card(
     label: str,
     value: str,
